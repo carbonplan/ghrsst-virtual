@@ -54,6 +54,12 @@ def virtualize_cog(
     found = transform_from_tags(cog.attrs)
     if not np.allclose(found, transform, rtol=0, atol=1e-9):
         raise ValueError(f"{url}: transform {found} does not match the store's")
+    # the store decodes every day with one scale and offset
+    attrs = VARIABLES[variable].attrs
+    packing = float(cog.attrs.get("SCALE", 1)), float(cog.attrs.get("OFFSET", 0))
+    expected = attrs.get("scale_factor", 1), attrs.get("add_offset", 0)
+    if not np.allclose(packing, expected, rtol=0, atol=1e-9):
+        raise ValueError(f"{url}: scale, offset {packing} do not match the store's")
     return (
         cog.rename({"y": "lat", "x": "lon"})
         .expand_dims("time")

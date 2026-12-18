@@ -34,7 +34,9 @@ class Archive:
     source: Source
     repo: icechunk.Repository
 
-    def write_cog(self, day: Day, variable: str, seed: int, transform=TRANSFORM):
+    def write_cog(
+        self, day: Day, variable: str, seed: int, transform=TRANSFORM, scale=None
+    ):
         path = Path(self.source.cog_url(day.date, variable).removeprefix("file://"))
         path.parent.mkdir(parents=True, exist_ok=True)
         var = VARIABLES[variable]
@@ -58,6 +60,9 @@ class Archive:
             blocksize=512,
         ) as dst:
             dst.write(data, 1)
+            if "scale_factor" in var.attrs:
+                dst.scales = (scale or var.attrs["scale_factor"],)
+                dst.offsets = (var.attrs["add_offset"],)
         # icechunk compares modification times in whole seconds
         past = time.time() - 10
         os.utime(path, (past, past))
@@ -187,6 +192,12 @@ def test_shifted_grid_is_rejected(archive: Archive) -> None:
     shifted = from_origin(-180, 89.995, 0.01, 0.01)
     archive.write_cog(DAY0, "mask", seed=0, transform=shifted)
     with pytest.raises(ValueError, match="does not match"):
+        pipeline.sync(archive.repo, archive.source, [DAY0])
+
+
+def test_changed_scale_is_rejected(archive: Archive) -> None:
+    archive.write_cog(DAY0, "analysed_sst", seed=0, scale=0.01)
+    with pytest.raises(ValueError, match="scale, offset .* do not match"):
         pipeline.sync(archive.repo, archive.source, [DAY0])
 
 

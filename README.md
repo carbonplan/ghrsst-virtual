@@ -14,8 +14,8 @@ import xarray as xr
 cogs = "s3://us-west-2.opendata.source.coop/"
 repo = icechunk.Repository.open(
     icechunk.s3_storage(
-        bucket="carbonplan-share",
-        prefix="ghrsst-virtual/ghrsst-mur-v2.icechunk",
+        bucket="us-west-2.opendata.source.coop",
+        prefix="carbonplan/virtual-datasets/ghrsst-mur-v2/store.icechunk",
         region="us-west-2",
         anonymous=True,
     ),
@@ -36,7 +36,7 @@ If a COG was overwritten since it was indexed, reading it raises an error until 
 
 ## Build and update
 
-The store is `s3://carbonplan-share/ghrsst-virtual/ghrsst-mur-v2.icechunk`. Reading is public; `init` and `sync` need AWS credentials that can write there.
+The store is in the [carbonplan/virtual-datasets](https://source.coop/carbonplan/virtual-datasets) product on Source Cooperative. Reading is public. `init` and `sync` write through `https://data.source.coop` and need Source Cooperative credentials; the daily job signs in as the service account `carbonplan--virtual-datasets`.
 
 ```bash
 uv run ghrsst init   # once, for a new store
@@ -56,15 +56,6 @@ Compare real pixels with rasterio:
 ```bash
 uv run python scripts/check_pixels.py 2002-06-01 2014-01-01 2025-06-01
 ```
-
-## Planned: move to source.coop
-
-`carbonplan-share` is a temporary home. The plan is to publish the store on [Source Cooperative](https://source.coop), next to the COGs it references.
-
-- The store can be copied as is: references hold the full address of each COG, and nothing records the store's own location. Copy the `repo` file last.
-- `open_repo` needs an endpoint option, because writes to source.coop go through `https://data.source.coop`.
-- The daily job needs source.coop credentials in place of the AWS role.
-- `DEFAULT_STORE` in `store.py`, the read example above and any web maps need the new location.
 
 ## Develop
 

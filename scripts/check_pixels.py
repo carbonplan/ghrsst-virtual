@@ -17,7 +17,7 @@ ROW, COL = 13_000, 32_000  # Southern Ocean, crosses tile edges
 @click.argument("dates", nargs=-1, required=True)
 def main(store: str, dates: tuple[str, ...]) -> None:
     source = Source()
-    session = open_repo(store, source).readonly_session("main")
+    session = open_repo(store, source, anonymous=True).readonly_session("main")
     ds = xr.open_zarr(session.store, consolidated=False, chunks=None)
     raw = xr.open_zarr(
         session.store, consolidated=False, chunks=None, mask_and_scale=False

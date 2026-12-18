@@ -6,7 +6,7 @@ import click
 
 from . import sync as pipeline
 from .catalog import Source, load_catalog
-from .store import DEFAULT_STORE, open_repo
+from .store import DEFAULT_ENDPOINT, DEFAULT_STORE, open_repo
 
 store_option = click.option(
     "--store",
@@ -15,7 +15,10 @@ store_option = click.option(
     help="Icechunk repository: s3:// URL or local path.",
 )
 endpoint_option = click.option(
-    "--endpoint-url", help="S3-compatible endpoint of the store, if not AWS."
+    "--endpoint-url",
+    default=DEFAULT_ENDPOINT,
+    show_default=True,
+    help="S3 endpoint of the store. Ignored for a local path.",
 )
 
 
@@ -29,7 +32,7 @@ def main() -> None:
 @main.command()
 @store_option
 @endpoint_option
-def init(store: str, endpoint_url: str | None) -> None:
+def init(store: str, endpoint_url: str) -> None:
     """Create the empty store, sized to the catalog."""
     source = Source()
     repo = open_repo(store, source, create=True, endpoint_url=endpoint_url)
@@ -41,7 +44,7 @@ def init(store: str, endpoint_url: str | None) -> None:
 @store_option
 @endpoint_option
 @click.option("--limit", type=click.IntRange(min=1), help="Index at most N days.")
-def sync(store: str, endpoint_url: str | None, limit: int | None) -> None:
+def sync(store: str, endpoint_url: str, limit: int | None) -> None:
     """Index new and rewritten days. On an empty store, this is the backfill."""
     source = Source()
     repo = open_repo(store, source, endpoint_url=endpoint_url)
