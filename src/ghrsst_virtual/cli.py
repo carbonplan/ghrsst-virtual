@@ -14,6 +14,9 @@ store_option = click.option(
     show_default=True,
     help="Icechunk repository: s3:// URL or local path.",
 )
+endpoint_option = click.option(
+    "--endpoint-url", help="S3-compatible endpoint of the store, if not AWS."
+)
 
 
 @click.group()
@@ -25,18 +28,22 @@ def main() -> None:
 
 @main.command()
 @store_option
-def init(store: str) -> None:
+@endpoint_option
+def init(store: str, endpoint_url: str | None) -> None:
     """Create the empty store, sized to the catalog."""
     source = Source()
-    pipeline.init(open_repo(store, source, create=True), source, load_catalog())
+    repo = open_repo(store, source, create=True, endpoint_url=endpoint_url)
+    pipeline.init(repo, source, load_catalog())
     click.echo(f"Created {store}")
 
 
 @main.command()
 @store_option
+@endpoint_option
 @click.option("--limit", type=click.IntRange(min=1), help="Index at most N days.")
-def sync(store: str, limit: int | None) -> None:
+def sync(store: str, endpoint_url: str | None, limit: int | None) -> None:
     """Index new and rewritten days. On an empty store, this is the backfill."""
     source = Source()
-    count = pipeline.sync(open_repo(store, source), source, load_catalog(), limit)
+    repo = open_repo(store, source, endpoint_url=endpoint_url)
+    count = pipeline.sync(repo, source, load_catalog(), limit)
     click.echo(f"Indexed {count} days")

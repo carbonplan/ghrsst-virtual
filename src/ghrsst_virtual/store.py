@@ -125,12 +125,26 @@ def transform_from_tags(tags: dict[str, Any]) -> tuple[float, ...]:
     return (x_size, 0.0, x_origin, 0.0, -y_size, y_origin)
 
 
-def open_repo(url: str, source: Source, *, create: bool = False) -> icechunk.Repository:
-    """Open (or create) the repository at an s3:// URL or a local path."""
+def open_repo(
+    url: str,
+    source: Source,
+    *,
+    create: bool = False,
+    endpoint_url: str | None = None,
+) -> icechunk.Repository:
+    """Open (or create) the repository at an s3:// URL or a local path.
+
+    `endpoint_url` is for S3-compatible services such as https://data.source.coop.
+    """
     if url.startswith("s3://"):
         bucket, _, prefix = url.removeprefix("s3://").partition("/")
         storage = icechunk.s3_storage(
-            bucket=bucket, prefix=prefix, region=REGION, from_env=True
+            bucket=bucket,
+            prefix=prefix,
+            region=REGION,
+            from_env=True,
+            endpoint_url=endpoint_url,
+            force_path_style=endpoint_url is not None,
         )
     else:
         storage = icechunk.local_filesystem_storage(url)

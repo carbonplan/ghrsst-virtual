@@ -1,0 +1,38 @@
+# Temporary: try the source.coop login and a scratch store. Delete once it passes.
+name: Source Coop test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  ENDPOINT: https://data.source.coop
+  SCRATCH: s3://carbonplan/virtual-datasets/ghrsst-scratch-test/${{ github.run_id }}-${{ github.run_attempt }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: false # this job holds write credentials
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        id: login
+        with:
+          role-to-assume: arn:aws:iam::carbonplan--virtual-datasets:role/FullAccess
+          audience: https://data.source.coop
+          sts-endpoint: https://data.source.coop/.sts
+          aws-region: us-west-2
+      - run: uv run --locked --no-dev ghrsst init --endpoint-url "$ENDPOINT" --store "$SCRATCH/store.icechunk"
+      - run: uv run --locked --no-dev ghrsst sync --limit 1 --endpoint-url "$ENDPOINT" --store "$SCRATCH/store.icechunk"
+      - run: uv run --locked --no-dev python scripts/check_source_coop.py --endpoint-url "$ENDPOINT" --store "$SCRATCH/store.icechunk"
+      - name: Delete the scratch files
+        if: always() && steps.login.outcome == 'success'
+        run: aws s3 rm --recursive --endpoint-url "$ENDPOINT" "$SCRATCH/"
