@@ -1,0 +1,13 @@
+__pycache__/
+*.py[oc]
+build/
+dist/
+*.egg-info
+.venv
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.icechunk/
+tmp-map/
+node_modules/
+.DS_Store

@@ -1,0 +1,45 @@
+[project]
+name = "ghrsst-virtual"
+version = "0.1.0"
+description = "Virtual Icechunk datacube of the GHRSST MUR COGs on Source Cooperative"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "click>=8.1",
+    "icechunk>=2.5.0",
+    "numpy",
+    "obspec-utils",
+    "obstore>=0.10.1",
+    "pyarrow>=21",
+    "pyproj>=3.7",
+    "virtual-tiff>=0.5.1",
+    "virtualizarr>=2.8.0",
+    "xarray>=2025.9.0",
+    "zarr>=3.2.1",
+]
+
+[project.scripts]
+ghrsst = "ghrsst_virtual.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.22,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "prek>=0.5.2",
+    "pytest>=9.0.2",
+    "rasterio>=1.4",
+    "rasterix>=0.2.1",
+    "rioxarray>=0.19",
+    "ruff>=0.14.11",
+    "ty>=0.0.59",
+]
+backfill = ["coiled>=1.135.0"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+extend-select = ["I"]
